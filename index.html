@@ -208,7 +208,7 @@ const KIDS={
 };
 const GAMES={count:'Count it',ml:'More or less',match:'Match words',shape:'Shapes',make:'Make 5',tens:'Truck tens',read:'Read it'};
 const MAKE=[null,{tot:5,lo:2,ch:2},{tot:5,lo:1,ch:3},{tot:10,lo:5,ch:3},{tot:10,lo:1,ch:3}];
-const TENS=[null,{tr:[1,3],lo:0,ch:2},{tr:[2,5],lo:0,ch:3},{tr:[3,9],lo:0,ch:3},{tr:[1,4],lo:[1,9],ch:3}];
+const TENS=[null,{tr:[1,4],lo:0,ch:2},{tr:[2,5],lo:0,ch:3},{tr:[3,9],lo:0,ch:3},{tr:[1,4],lo:[1,9],ch:3}];
 const SHAPES={
  boy:[null,{pool:['circle','square','triangle','rectangle'],k:3},{pool:['circle','square','triangle','rectangle','oval'],k:3},{pool:['circle','square','triangle','rectangle','oval','star','heart'],k:4},{pool:['circle','square','triangle','rectangle','oval','star','heart','diamond'],k:4}]};
 const SHCOL=[['#F09595','#A32D2D'],['#85B7EB','#0C447C'],['#97C459','#27500A'],['#FAC775','#854F0B'],['#AFA9EC','#3C3489'],['#5DCAA5','#085041'],['#ED93B1','#72243E']];
@@ -404,9 +404,10 @@ function drawMake(){const q=S.q;
    else later(()=>{q.hint=true;drawMake();say(`${q.need} more makes ${q.tot}.`);later(()=>{S.q=null;newMake()},slow(3500))},t+slow(600))}})}
 
 /* TRUCK TENS */
-function newTens(){const L=TENS[lvl()];const tr=rand(L.tr[0],L.tr[1]),lo=L.lo?rand(L.lo[0],L.lo[1]):0,total=tr*10+lo;
+const TCOL=[['#97C459','#27500A'],['#85B7EB','#0C447C'],['#F0997B','#712B13'],['#AFA9EC','#3C3489'],['#5DCAA5','#085041']];
+function newTens(){const L=TENS[lvl()];let tr,lo,total,n=0;do{tr=rand(L.tr[0],L.tr[1]);lo=L.lo?rand(L.lo[0],L.lo[1]):0;total=tr*10+lo}while((total===S.lastTens||(S.prevTens&&total===S.prevTens&&L.tr[1]-L.tr[0]>2))&&++n<30);S.prevTens=S.lastTens;S.lastTens=total;let tc;do{tc=pick(TCOL)}while(tc===S.lastTcol&&TCOL.length>1);S.lastTcol=tc;
  let ch=[total];const cand=shuffle(lo?[total-10,total+10,total-1,total+1]:[total-10,total+10,total+20,total-20]).filter(x=>x>0&&x<=100&&x!==total);ch=shuffle([total,...cand.slice(0,L.ch-1)]);
- S.q={type:'tens',tr,lo,total,L,mt:new Array(tr).fill(0),ml:new Array(lo).fill(0),run:0,ready:false,lock:false,last:0,wrong:0,first:true,hint:false,choices:ch};
+ S.q={type:'tens',tr,lo,total,L,tc,mt:new Array(tr).fill(0),ml:new Array(lo).fill(0),run:0,ready:false,lock:false,last:0,wrong:0,first:true,hint:false,choices:ch};
  drawTens();sayQ(lo?'Each truck has 10 bins. Count the trucks by tens. Then count the extra bins.':'Each truck has 10 bins. Count by tens. Touch each truck.')}
 function drawTens(){const q=S.q;
  app.innerHTML=bar()+`<div class="prompt">${q.ready?'How many <em>bins</em>?':'Count by <em>tens</em>'}</div><div class="tbox"><div class="trk" id="trk"></div>${q.lo?'<div class="lse" id="lse"></div>':''}</div><div class="choices ${q.ready?'':'locked'} ${q.lock?'wait':''}" id="ch">${q.choices.map(c=>`<button class="choice ${q.hint&&c===q.total?'hint':''}" data-v="${c}">${c}</button>`).join('')}</div>`;
@@ -417,7 +418,7 @@ function drawTens(){const q=S.q;
  const cw=Math.floor(Math.min(best*.95,300)),chh=Math.floor(cw*.95);trk.style.gridTemplateColumns=`repeat(${bc},${cw}px)`;
  const bin=ICON.bin;
  for(let i=0;i<n;i++){const b=document.createElement('button');b.className='tcard'+(q.mt[i]?' done':'');b.style.width=cw+'px';b.style.height=chh+'px';
-  b.innerHTML=`<div class="tk">${ICON.truck}</div><div class="bins">${bin.repeat(10)}</div><span class="badge" style="font-size:${Math.round(cw*.2)}px">${q.mt[i]||''}</span>`;
+  b.innerHTML=`<div class="tk">${ICON.truck.replace('#97C459',q.tc[0]).replace(/#27500A/g,q.tc[1])}</div><div class="bins">${bin.repeat(10)}</div><span class="badge" style="font-size:${Math.round(cw*.2)}px">${q.mt[i]||''}</span>`;
   b.onclick=()=>tapTruck(i,b);trk.appendChild(b)}
  if(lse)for(let i=0;i<q.lo;i++){const b=document.createElement('button');b.className='lbin'+(q.ml[i]?' done':'');b.style.width=b.style.height=lsz+'px';
   b.innerHTML=bin+`<span class="badge" style="font-size:${Math.round(lsz*.28)}px">${q.ml[i]||''}</span>`;b.onclick=()=>tapLoose(i,b);lse.appendChild(b)}
